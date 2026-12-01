@@ -228,6 +228,10 @@ defaults:
       path: "assets"
     values:
       sitemap: false
+  - scope:
+      path: "boeing-visit-planner" # temporary demo page, kept out of the sitemap
+    values:
+      sitemap: false
 
 sass:
   style: compressed
