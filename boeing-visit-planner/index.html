@@ -1,0 +1,2020 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Boeing Visit Planner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@500&family=Source+Sans+3:wght@400;600&display=swap"
+    />
+    <style>
+      /* Read-only demo of the run-of-show planner. Roster of PIs on the left, a two-day timeline on the right that stays in view on wide screens; stacked on narrow ones. */
+      :root {
+        --bg: #f2f4f6;
+        --surface: #ffffff;
+        --surface-2: #e8ecf0;
+        --ink: #15202a;
+        --muted: #586572;
+        --line: #d3dae1;
+        --btn-bg: #15202a;
+        --btn-fg: #ffffff;
+        --focus: #2b54c8;
+        --c-ai: #7438bd;
+        --c-ai-soft: #efe5fa;
+        --c-energy: #18794a;
+        --c-energy-soft: #e0f2e8;
+        --c-materials: #9a5a0c;
+        --c-materials-soft: #f7ead6;
+        --c-predictive: #0b7482;
+        --c-predictive-soft: #daf0f2;
+        --c-aerospace: #2b54c8;
+        --c-aerospace-soft: #e2e9fb;
+        --c-other: #5f6a75;
+        --c-other-soft: #e9edf1;
+        --ok: #18794a;
+        --ok-soft: #e0f2e8;
+        --wait: #9a5a0c;
+        --wait-soft: #f7ead6;
+        --bad: #b02f29;
+        --bad-soft: #f9e3e1;
+        --f-display: "Barlow Semi Condensed", "Arial Narrow", "Segoe UI", sans-serif;
+        --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+        --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+        --hour: 64px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0f151b;
+          --surface: #16202a;
+          --surface-2: #1e2a35;
+          --ink: #e5ecf2;
+          --muted: #9babb8;
+          --line: #2b3946;
+          --btn-bg: #e5ecf2;
+          --btn-fg: #0f151b;
+          --focus: #8fa9f5;
+          --c-ai: #bb96f0;
+          --c-ai-soft: #2a2140;
+          --c-energy: #6ccf98;
+          --c-energy-soft: #163024;
+          --c-materials: #e2a85a;
+          --c-materials-soft: #33271a;
+          --c-predictive: #5cc6d2;
+          --c-predictive-soft: #122f35;
+          --c-aerospace: #8fa9f5;
+          --c-aerospace-soft: #1b2544;
+          --c-other: #a5afb9;
+          --c-other-soft: #222c36;
+          --ok: #6ccf98;
+          --ok-soft: #163024;
+          --wait: #e2a85a;
+          --wait-soft: #33271a;
+          --bad: #f08a82;
+          --bad-soft: #3a1f1d;
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0f151b;
+        --surface: #16202a;
+        --surface-2: #1e2a35;
+        --ink: #e5ecf2;
+        --muted: #9babb8;
+        --line: #2b3946;
+        --btn-bg: #e5ecf2;
+        --btn-fg: #0f151b;
+        --focus: #8fa9f5;
+        --c-ai: #bb96f0;
+        --c-ai-soft: #2a2140;
+        --c-energy: #6ccf98;
+        --c-energy-soft: #163024;
+        --c-materials: #e2a85a;
+        --c-materials-soft: #33271a;
+        --c-predictive: #5cc6d2;
+        --c-predictive-soft: #122f35;
+        --c-aerospace: #8fa9f5;
+        --c-aerospace-soft: #1b2544;
+        --c-other: #a5afb9;
+        --c-other-soft: #222c36;
+        --ok: #6ccf98;
+        --ok-soft: #163024;
+        --wait: #e2a85a;
+        --wait-soft: #33271a;
+        --bad: #f08a82;
+        --bad-soft: #3a1f1d;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--f-body);
+        font-size: 15px;
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 1480px;
+        margin: 0 auto;
+        padding-left: max(16px, env(safe-area-inset-left, 0px));
+        padding-right: max(16px, env(safe-area-inset-right, 0px));
+      }
+      h1,
+      h2,
+      h3,
+      h4 {
+        font-family: var(--f-display);
+        text-wrap: balance;
+        margin: 0;
+        letter-spacing: 0.005em;
+      }
+      h1 {
+        font-size: clamp(28px, 4vw, 38px);
+        font-weight: 700;
+        line-height: 1.05;
+      }
+      h2 {
+        font-size: 22px;
+        font-weight: 700;
+      }
+      h3 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      h4 {
+        font-size: 17px;
+        font-weight: 600;
+      }
+      p {
+        margin: 0;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 2px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .eyebrow {
+        font-family: var(--f-display);
+        font-weight: 600;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      /* Header */
+      .top {
+        padding-block: 28px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--surface);
+      }
+      .top .wrap {
+        display: grid;
+        gap: 10px;
+      }
+      .lede {
+        color: var(--muted);
+        max-width: 70ch;
+      }
+      .stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 22px;
+        margin-top: 6px;
+        align-items: baseline;
+      }
+      .stat {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        font-variant-numeric: tabular-nums;
+      }
+      .stat b {
+        font-family: var(--f-display);
+        font-size: 24px;
+        font-weight: 700;
+      }
+      .stat span {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      /* Layout */
+      .layout {
+        display: grid;
+        gap: 28px;
+        padding-block: 24px 32px;
+      }
+      @media (min-width: 1180px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+          align-items: start;
+        }
+        .sched {
+          position: sticky;
+          top: calc(env(safe-area-inset-top, 0px) + 12px);
+          max-height: calc(100vh - 24px);
+          overflow-y: auto;
+        }
+      }
+      .sec-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .roster,
+      .sched {
+        min-width: 0;
+      }
+
+      /* Buttons */
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 7px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+      }
+      .btn:hover {
+        background: var(--surface-2);
+      }
+      .link {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: var(--focus);
+        cursor: pointer;
+        font-size: 13px;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      /* Filters */
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chip {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .chip[aria-pressed="true"] {
+        background: var(--btn-bg);
+        color: var(--btn-fg);
+        border-color: var(--btn-bg);
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        flex: none;
+      }
+      .filters select {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-size: 14px;
+      }
+      .check {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      /* Area groups and PI rows */
+      .group {
+        display: grid;
+        gap: 10px;
+        margin-bottom: 26px;
+      }
+      .group-head {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-bottom: 6px;
+        border-bottom: 2px solid var(--area, var(--line));
+      }
+      .group-head .count {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
+      }
+      .group-empty {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .pi {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 14px 16px;
+        display: grid;
+        gap: 8px;
+      }
+      .pi-top {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pi-name {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+        flex: 1;
+      }
+      .badge {
+        font-family: var(--f-display);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 1px 7px;
+        border-radius: 4px;
+      }
+      .badge.top-b {
+        background: var(--btn-bg);
+        color: var(--btn-fg);
+      }
+      .badge.tier {
+        border: 1px solid var(--line);
+        color: var(--muted);
+      }
+      .status {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 2px 10px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .status[data-s="not"] {
+        background: var(--surface-2);
+        color: var(--muted);
+      }
+      .status[data-s="await"] {
+        background: var(--wait-soft);
+        color: var(--wait);
+      }
+      .status[data-s="yes"] {
+        background: var(--ok-soft);
+        color: var(--ok);
+      }
+      .status[data-s="no"] {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .meta {
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .why {
+        font-size: 14px;
+        max-width: 75ch;
+      }
+      .areas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .atag {
+        font-size: 12px;
+        font-weight: 600;
+        padding: 1px 8px;
+        border-radius: 4px;
+        border: 1px solid var(--a);
+        color: var(--a);
+      }
+      .atag.primary {
+        background: var(--a-soft);
+      }
+      .contact {
+        display: flex;
+        gap: 10px;
+        align-items: baseline;
+        flex-wrap: wrap;
+        font-size: 14px;
+      }
+      .email {
+        font-family: var(--f-mono);
+        font-size: 13px;
+        user-select: all;
+        overflow-wrap: anywhere;
+      }
+      .notes-l {
+        display: grid;
+        gap: 3px;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .notes {
+        font-size: 14px;
+        font-weight: 400;
+        color: var(--ink);
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        background: var(--surface-2);
+        border-radius: 6px;
+        padding: 6px 10px;
+        max-width: 75ch;
+      }
+      .sched-info {
+        font-size: 14px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .sched-info.has {
+        color: var(--ink);
+      }
+
+      /* Schedule */
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 13px;
+        color: var(--muted);
+        margin-bottom: 10px;
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .cal-scroll {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: var(--surface);
+      }
+      .cal {
+        display: grid;
+        grid-template-columns: 54px minmax(0, 1fr) minmax(0, 1fr);
+        min-width: 540px;
+      }
+      .dayhead {
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--line);
+        border-left: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        background: var(--surface);
+        z-index: 3;
+      }
+      .dayhead h3 {
+        font-size: 18px;
+      }
+      .dayhead p {
+        font-size: 13px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .corner {
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 0;
+        background: var(--surface);
+        z-index: 3;
+      }
+      .gutter {
+        position: relative;
+      }
+      .gutter span {
+        position: absolute;
+        right: 8px;
+        transform: translateY(-50%);
+        font-family: var(--f-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .daycol {
+        position: relative;
+        border-left: 1px solid var(--line);
+        background-image:
+          linear-gradient(to bottom, var(--line) 1px, transparent 1px), linear-gradient(to bottom, var(--surface-2) 1px, transparent 1px);
+        background-size:
+          100% var(--hour),
+          100% calc(var(--hour) / 2);
+        background-position:
+          0 0,
+          0 calc(var(--hour) / 2);
+      }
+      .block {
+        position: absolute;
+        border: 0;
+        text-align: left;
+        padding: 4px 7px;
+        border-radius: 5px;
+        cursor: pointer;
+        overflow: hidden;
+        display: grid;
+        align-content: start;
+        gap: 1px;
+        background: var(--a-soft);
+        color: var(--ink);
+        border-left: 4px solid var(--a);
+        box-shadow: 0 0 0 1px var(--surface);
+        font-size: 13px;
+        line-height: 1.25;
+      }
+      .block:hover {
+        filter: brightness(0.97);
+      }
+      .block .t {
+        font-family: var(--f-mono);
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .block .n {
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      .block .l {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .block.short .l {
+        display: none;
+      }
+      .block.tiny {
+        grid-auto-flow: column;
+        justify-content: start;
+        gap: 6px;
+        align-items: center;
+      }
+      .block.tiny .n {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .block.unconfirmed {
+        background-image: repeating-linear-gradient(135deg, transparent 0 6px, var(--surface) 6px 8px);
+      }
+      .block.conflict {
+        box-shadow: 0 0 0 2px var(--bad);
+      }
+      .hint {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      .warnings {
+        display: grid;
+        gap: 6px;
+        margin-top: 12px;
+      }
+      .warn {
+        font-size: 14px;
+        padding: 7px 10px;
+        border-radius: 6px;
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .warn.soft {
+        background: var(--wait-soft);
+        color: var(--wait);
+      }
+      .unsched {
+        margin-top: 18px;
+        display: grid;
+        gap: 8px;
+      }
+      .unsched-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .unsched-list .chip {
+        cursor: default;
+      }
+      .unsched .none {
+        font-size: 14px;
+        color: var(--muted);
+      }
+
+      /* Block details */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(10, 16, 22, 0.45);
+        display: grid;
+        place-items: center;
+        z-index: 20;
+        padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px))
+          max(16px, env(safe-area-inset-left, 0px));
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        width: min(560px, 100%);
+        max-height: 100%;
+        overflow-y: auto;
+        padding: 18px 20px;
+        display: grid;
+        gap: 12px;
+      }
+      .details {
+        display: grid;
+        grid-template-columns: max-content minmax(0, 1fr);
+        gap: 8px 16px;
+        margin: 0;
+        font-size: 14px;
+      }
+      .details dt {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      .details dd {
+        margin: 0;
+        min-width: 0;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+      }
+      .pi-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .pi-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        background: var(--a-soft);
+        color: var(--ink);
+        border: 1px solid var(--a);
+      }
+      .panel-actions {
+        display: flex;
+        justify-content: flex-end;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <div class="wrap">
+        <p class="eyebrow">Research Partnerships · Boeing Defence Canada ITB ecosystem visit</p>
+        <h1>Boeing Visit Planner</h1>
+        <p class="lede">
+          A read-only view of the plan: who has been invited and who has accepted, when each PI is free, and how the two visit days are laid out.
+        </p>
+        <div class="stats" id="stats">
+          <div class="stat"><b id="st-total">–</b><span>PIs listed</span></div>
+          <div class="stat"><b id="st-inv">–</b><span>invited</span></div>
+          <div class="stat"><b id="st-yes">–</b><span>accepted</span></div>
+          <div class="stat"><b id="st-wait">–</b><span>awaiting reply</span></div>
+          <div class="stat"><b id="st-no">–</b><span>declined</span></div>
+          <div class="stat"><b id="st-sched">–</b><span>on the schedule</span></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap layout">
+      <section class="roster" aria-labelledby="roster-h">
+        <div class="sec-head">
+          <h2 id="roster-h">PIs by area</h2>
+        </div>
+        <div class="filters">
+          <div class="chips" id="areaChips" role="group" aria-label="Filter by area"></div>
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="all">Any status</option>
+            <option value="not">Not invited</option>
+            <option value="await">Awaiting reply</option>
+            <option value="yes">Accepted</option>
+            <option value="no">Declined</option>
+          </select>
+          <label class="check"><input type="checkbox" id="topOnly" /> Top picks only</label>
+        </div>
+        <div id="rosterBody"></div>
+      </section>
+
+      <section class="sched" aria-labelledby="sched-h">
+        <div class="sec-head">
+          <h2 id="sched-h">Two-day schedule</h2>
+        </div>
+        <div class="legend" id="legend"></div>
+        <div class="cal-scroll"><div class="cal" id="cal"></div></div>
+        <p class="hint">Click a block to see its details. Striped blocks have a PI who hasn't accepted yet.</p>
+        <div class="warnings" id="warnings"></div>
+        <div class="unsched">
+          <h3>Accepted, not yet scheduled</h3>
+          <div class="unsched-list" id="unsched"></div>
+        </div>
+      </section>
+    </main>
+
+    <div class="overlay" id="dlg" hidden>
+      <div class="panel" role="dialog" aria-modal="true" aria-labelledby="dlg-h">
+        <p class="eyebrow" id="dlg-when"></p>
+        <h2 id="dlg-h"></h2>
+        <dl class="details" id="dlg-body"></dl>
+        <div class="panel-actions"><button type="button" class="btn" id="dlg-close">Close</button></div>
+      </div>
+    </div>
+
+    <!-- The plan this page shows. The page is read-only: nothing on it changes or saves this data. -->
+    <script type="application/json" id="plan-data">
+      {
+        "pis": {
+          "ahmadi": {
+            "areas": ["predictive", "materials"],
+            "centres": "CAMTEC",
+            "chair": "",
+            "dept": "Mechanical Engineering",
+            "email": "kvahmadi@uvic.ca",
+            "invited": false,
+            "name": "Keivan Ahmadi",
+            "notes": "",
+            "order": 43,
+            "primary": "predictive",
+            "rank": "Associate Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Predicts machine-tool vibration and dynamics from measured data; has modelled cutting of fibre-reinforced composites."
+          },
+          "bosco-yu": {
+            "areas": ["materials"],
+            "centres": "CAMTEC, IESVic",
+            "chair": "",
+            "dept": "Mechanical Engineering; Biomedical Engineering",
+            "email": "boscoyu@uvic.ca",
+            "invited": true,
+            "name": "Bosco Yu",
+            "notes": "Would like to give tour of lab (3D printed research centre, 30-45 min). Available: Mon: 3-5 pm, Tue: 10am-12pm, Wed: 9a-2pm, Fri: 9-11am\n",
+            "order": 30,
+            "primary": "materials",
+            "rank": "Assistant Professor",
+            "response": "accepted",
+            "tier": "strong",
+            "top": true,
+            "why": "Designs lightweight, recyclable composite and architected materials with 3D printing for vehicles and aircraft; 4 papers with NRC (2021–2025)."
+          },
+          "bras": {
+            "areas": ["aerospace"],
+            "centres": "CfAR",
+            "chair": "",
+            "dept": "Mechanical Engineering",
+            "email": "mbras@uvic.ca",
+            "invited": false,
+            "name": "Mario Bras",
+            "notes": "Part of CfAR, working on site so no invite needed. ",
+            "order": 52,
+            "primary": "aerospace",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Aeroelastic design of flexible-wing and unconventional aircraft; lists AI and machine learning for long-endurance UAV guidance as an emerging interest."
+          },
+          "buckham": {
+            "areas": ["energy"],
+            "centres": "IESVic, PRIMED",
+            "chair": "Chair, Mechanical Engineering",
+            "dept": "Mechanical Engineering",
+            "email": "mech.chair@uvic.ca",
+            "invited": false,
+            "name": "Brad Buckham",
+            "notes": "",
+            "order": 26,
+            "primary": "energy",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Wave and tidal energy modelling for community-scale projects with coastal First Nations."
+          },
+          "crawford": {
+            "areas": ["energy"],
+            "centres": "ACET, IESVic, PRIMED",
+            "chair": "",
+            "dept": "Mechanical Engineering",
+            "email": "curranc@uvic.ca",
+            "invited": true,
+            "name": "Curran Crawford",
+            "notes": "",
+            "order": 20,
+            "primary": "energy",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "strong",
+            "top": true,
+            "why": "Microgrids and helping remote and Indigenous communities move off diesel; green hydrogen and ammonia storage for Arctic microgrids (2026). The only PI the data links to ACET."
+          },
+          "damian": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "ECS-CAPI Chair in Inclusive Science, Technology and Engineering",
+            "dept": "Computer Science; Software Engineering",
+            "email": "danielad@uvic.ca",
+            "invited": false,
+            "name": "Daniela Damian",
+            "notes": "",
+            "order": 13,
+            "primary": "ai",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "strong",
+            "top": false,
+            "why": "Studies how people and AI collaborate in software development, keeping human values and agency central."
+          },
+          "diemert": {
+            "areas": ["predictive", "ai", "aerospace"],
+            "centres": "",
+            "chair": "",
+            "dept": "Computer Science; ECE; Software Engineering",
+            "email": "sdiemert@uvic.ca",
+            "invited": true,
+            "name": "Simon Diemert",
+            "notes": "Monday November 23rd, 8:00am - 11:15am (I teach at 11:30), Thursday November 26th 8:00am - 11:15am (teaching at 11:30), Thursday November 26th 1:00pm onwards (dinner?), Friday November 27th 1:00pm onwards\n",
+            "order": 41,
+            "primary": "predictive",
+            "rank": "Assistant Professor",
+            "response": "declined",
+            "tier": "strong",
+            "top": true,
+            "why": "\u0027AI-Enabled Monitoring of Space Robotics Telemetry\u0027 (2025). Also safety assurance of AI-enabled systems and generative AI for high-risk deployment decisions, including defence. ISSS Engineer of the Year 2023."
+          },
+          "dong": {
+            "areas": ["energy", "predictive"],
+            "centres": "IESVic",
+            "chair": "",
+            "dept": "Mechanical Engineering; Biomedical Engineering",
+            "email": "zdong@uvic.ca",
+            "invited": true,
+            "name": "Zuomin Dong",
+            "notes": "",
+            "order": 22,
+            "primary": "energy",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "strong",
+            "top": true,
+            "why": "Hybrid-electric and hydrogen fuel-cell propulsion for ships, trucks and UAVs; battery and fuel-cell degradation prediction. Granted patent US10369877B2 (Hybrid Drive Systems)."
+          },
+          "driessen": {
+            "areas": ["aerospace"],
+            "centres": "",
+            "chair": "",
+            "dept": "Electrical \u0026 Computer Engineering",
+            "email": "peterd@uvic.ca",
+            "invited": false,
+            "name": "Peter F. Driessen",
+            "notes": "",
+            "order": 53,
+            "primary": "aerospace",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "CubeSat software-defined radios and ground stations."
+          },
+          "ernst": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "Director, Matrix Institute for Applied Data",
+            "dept": "Computer Science; Software Engineering",
+            "email": "nernst@uvic.ca",
+            "invited": false,
+            "name": "Neil Ernst",
+            "notes": "",
+            "order": 17,
+            "primary": "ai",
+            "rank": "Associate Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Co-authored with Boeing (US) in 2023 on technical debt; studies how developers use LLM-assisted code review."
+          },
+          "gharehkhani": {
+            "areas": ["materials"],
+            "centres": "CAMTEC, IESVic",
+            "chair": "",
+            "dept": "Mechanical Engineering",
+            "email": "sgharehkhani@uvic.ca",
+            "invited": false,
+            "name": "Samira Gharehkhani",
+            "notes": "",
+            "order": 33,
+            "primary": "materials",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Bio-based materials (nanocellulose, lignin) from forestry byproducts, applied to energy storage."
+          },
+          "haddadi": {
+            "areas": ["energy"],
+            "centres": "",
+            "chair": "",
+            "dept": "Electrical \u0026 Computer Engineering",
+            "email": "ahaddadi@uvic.ca",
+            "invited": false,
+            "name": "Aboutaleb Haddadi",
+            "notes": "",
+            "order": 28,
+            "primary": "energy",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Power-system protection and stability with inverter-based resources; real-time grid simulation."
+          },
+          "hoicka": {
+            "areas": ["energy"],
+            "centres": "",
+            "chair": "Canada Research Chair (Tier 2) in Urban Planning for Climate Change",
+            "dept": "Civil Engineering; Geography",
+            "email": "cehoicka@uvic.ca",
+            "invited": false,
+            "name": "Christina E. Hoicka",
+            "notes": "",
+            "order": 27,
+            "primary": "energy",
+            "rank": "Associate Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "How communities adopt renewable energy, including community-owned and Indigenous projects."
+          },
+          "horvath": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "",
+            "dept": "Computer Science; ECE; Software Engineering",
+            "email": "amberhorvath@uvic.ca",
+            "invited": false,
+            "name": "Amber Horvath",
+            "notes": "",
+            "order": 16,
+            "primary": "ai",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "AI-assisted tools for understanding code and for authoring and maintaining documentation."
+          },
+          "jason-lee": {
+            "areas": ["energy"],
+            "centres": "IESVic",
+            "chair": "Canada Research Chair (Tier 2) in Energy Systems Innovation",
+            "dept": "Mechanical Engineering",
+            "email": "jasonklee@uvic.ca",
+            "invited": false,
+            "name": "Jason Lee",
+            "notes": "",
+            "order": 24,
+            "primary": "energy",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Hydrogen fuel cells and water electrolyzers: electrodes, porous materials and durability."
+          },
+          "kui-wu": {
+            "areas": ["ai", "predictive"],
+            "centres": "",
+            "chair": "",
+            "dept": "Computer Science",
+            "email": "wkui@uvic.ca",
+            "invited": false,
+            "name": "Kui Wu",
+            "notes": "",
+            "order": 18,
+            "primary": "ai",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Closest match to blockchain-enabled AI traceability (EviChain, an accountable blockchain); IoT anomaly detection; formal assurance of AI-generated code."
+          },
+          "lin-cai": {
+            "areas": ["aerospace"],
+            "centres": "",
+            "chair": "UVic President\u0027s Chair",
+            "dept": "Electrical \u0026 Computer Engineering",
+            "email": "cai@uvic.ca",
+            "invited": true,
+            "name": "Lin Cai",
+            "notes": "Teach Mon/Thur during 1:00-2:30pm and have a student defending his PhD thesis during 9:30am-12pm, Nov. 24",
+            "order": 54,
+            "primary": "aerospace",
+            "rank": "Professor",
+            "response": "accepted",
+            "tier": "possible",
+            "top": false,
+            "why": "Integrated space-air-ground-ocean networks."
+          },
+          "mcpherson": {
+            "areas": ["energy"],
+            "centres": "IESVic",
+            "chair": "",
+            "dept": "Civil Engineering",
+            "email": "mmcpherson@uvic.ca",
+            "invited": false,
+            "name": "Madeleine McPherson",
+            "notes": "",
+            "order": 23,
+            "primary": "energy",
+            "rank": "Associate Professor",
+            "response": "none",
+            "tier": "strong",
+            "top": false,
+            "why": "Energy-system modelling; remote renewable microgrids (2022) and energy transition planning for Northern Canada (2024)."
+          },
+          "mokotoff": {
+            "areas": ["aerospace", "energy", "predictive"],
+            "centres": "",
+            "chair": "",
+            "dept": "Mechanical Engineering",
+            "email": "prmoko@uvic.ca",
+            "invited": true,
+            "name": "Paul Mokotoff",
+            "notes": "Available after 10:00 am on Monday, November 23, and anytime before 1:30 pm on Tuesday, November 24.",
+            "order": 51,
+            "primary": "aerospace",
+            "rank": "Assistant Professor",
+            "response": "accepted",
+            "tier": "strong",
+            "top": true,
+            "why": "Zero-emission and hybrid-electric aircraft design and reliability studies. Co-authored with Boeing (Australia) in 2026: \u0027Weakly Coupling MBSE and MDAO via a Tool Neutral Authoritative Source of Truth\u0027."
+          },
+          "muller": {
+            "areas": ["predictive"],
+            "centres": "",
+            "chair": "Fellow, Canadian Academy of Engineering",
+            "dept": "Computer Science; Software Engineering",
+            "email": "hausi@uvic.ca",
+            "invited": false,
+            "name": "Hausi Müller",
+            "notes": "",
+            "order": 45,
+            "primary": "predictive",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Autonomic, software-intensive digital twins for resilient cyber-physical systems."
+          },
+          "najjaran": {
+            "areas": ["predictive", "materials", "ai"],
+            "centres": "ACIS",
+            "chair": "",
+            "dept": "Electrical \u0026 Computer Engineering; Mechanical Engineering",
+            "email": "najjaran@uvic.ca",
+            "invited": true,
+            "name": "Homayoun Najjaran",
+            "notes": "Not available on Friday. Free Tuesday morning, anytime on Wednesday.",
+            "order": 40,
+            "primary": "predictive",
+            "rank": "Professor",
+            "response": "accepted",
+            "tier": "strong",
+            "top": true,
+            "why": "Industrial condition monitoring and fault diagnosis (bearing remaining-useful-life prediction, 2025) and anomaly detection in automated fibre placement with NRC (2024). Runs Cognia AI."
+          },
+          "robertson": {
+            "areas": ["energy"],
+            "centres": "IESVic",
+            "chair": "Canada Research Chair (Tier 1) in Marine Renewable Energy; Director, IESVic",
+            "dept": "Mechanical Engineering",
+            "email": "bryson@uvic.ca",
+            "invited": true,
+            "name": "Bryson Robertson",
+            "notes": "Wed 2:30-4:30pm",
+            "order": 21,
+            "primary": "energy",
+            "rank": "Professor",
+            "response": "accepted",
+            "tier": "strong",
+            "top": true,
+            "why": "Marine renewable energy and its value in microgrids (\u0027Evaluating the resilience benefits of marine energy in microgrids\u0027, 2022). Natural IESVic host."
+          },
+          "rowe": {
+            "areas": ["energy"],
+            "centres": "IESVic",
+            "chair": "",
+            "dept": "Mechanical Engineering",
+            "email": "arowe@uvic.ca",
+            "invited": false,
+            "name": "Andrew Rowe",
+            "notes": "",
+            "order": 25,
+            "primary": "energy",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Hydrogen systems, cryogenics, thermal design and decarbonization modelling."
+          },
+          "shengyao-lu": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "",
+            "dept": "Computer Science",
+            "email": "shengyaolu@uvic.ca",
+            "invited": false,
+            "name": "Shengyao Lu",
+            "notes": "",
+            "order": 14,
+            "primary": "ai",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Builds transparent, trustworthy AI (explainable graph neural networks, LLMs, graph-native foundation models). The only PI in the data who mentions foundation models."
+          },
+          "storey": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "Canada Research Chair (Tier 1), Human and Social Aspects of Software Engineering; FRSC",
+            "dept": "Computer Science; Software Engineering",
+            "email": "mstorey@uvic.ca",
+            "invited": false,
+            "name": "Margaret-Anne Storey",
+            "notes": "",
+            "order": 12,
+            "primary": "ai",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "strong",
+            "top": true,
+            "why": "Studies how generative AI is changing work practice, and the human factors involved. Long record of industry partnership (9 papers with Microsoft)."
+          },
+          "suleman": {
+            "areas": ["aerospace", "energy", "materials"],
+            "centres": "CfAR",
+            "chair": "Canada Research Chair (Tier 1) in Computational and Experimental Mechanics; AIAA Fellow; Fellow, Canadian Academy of Engineering",
+            "dept": "Mechanical Engineering; Biomedical Engineering",
+            "email": "suleman@uvic.ca",
+            "invited": true,
+            "name": "Afzal Suleman",
+            "notes": "Jay is available all week",
+            "order": 50,
+            "primary": "aerospace",
+            "rank": "Professor",
+            "response": "accepted",
+            "tier": "strong",
+            "top": true,
+            "why": "Aircraft and UAV structures, aeroelasticity, hybrid-electric and hydrogen aircraft, small satellites. Has published with Embraer, Bombardier and the Canadian Space Agency. Natural CfAR host."
+          },
+          "tekumalla": {
+            "areas": ["materials", "predictive"],
+            "centres": "CAMTEC, IESVic",
+            "chair": "",
+            "dept": "Mechanical Engineering; Biomedical Engineering",
+            "email": "stekumalla@uvic.ca",
+            "invited": true,
+            "name": "Sravya Tekumalla",
+            "notes": "Between 10 Am-1Pm on Nov 24 and flexible on the 25",
+            "order": 32,
+            "primary": "materials",
+            "rank": "Assistant Professor",
+            "response": "accepted",
+            "tier": "possible",
+            "top": false,
+            "why": "Metal additive manufacturing for aerospace, including defect prediction in laser powder-bed fusion."
+          },
+          "thomo": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "",
+            "dept": "Computer Science; Software Engineering",
+            "email": "thomo@uvic.ca",
+            "invited": true,
+            "name": "Alex Thomo",
+            "notes": "",
+            "order": 11,
+            "primary": "ai",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "strong",
+            "top": true,
+            "why": "Combines graph retrieval with large language models (GraphRAG), fact-checking and knowledge-graph reasoning; \u0027GraphRAG-V: Fast Multi-hop Retrieval via Text-Chunk Communities\u0027 (2026). Fits navigating maintenance documentation and pointing users to approved sources."
+          },
+          "traore": {
+            "areas": ["predictive", "ai"],
+            "centres": "ISOT",
+            "chair": "",
+            "dept": "Electrical \u0026 Computer Engineering; Software Engineering",
+            "email": "itraore@uvic.ca",
+            "invited": false,
+            "name": "Issa Traoré",
+            "notes": "",
+            "order": 44,
+            "primary": "predictive",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Anomaly and intrusion detection; \u0027Drone Anomaly Detection: Dataset and Unsupervised Machine Learning\u0027 (2025)."
+          },
+          "villegas": {
+            "areas": ["predictive", "ai"],
+            "centres": "",
+            "chair": "Software Engineering Program Director",
+            "dept": "Computer Science; ECE; Software Engineering",
+            "email": "nvillegas@uvic.ca",
+            "invited": false,
+            "name": "Norha Villegas",
+            "notes": "",
+            "order": 46,
+            "primary": "predictive",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Self-adaptive systems and digital twins; engineering software that uses generative AI."
+          },
+          "weber": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "Associate Dean, Professional Programs \u0026 Development",
+            "dept": "Computer Science; Software Engineering; Biomedical Engineering",
+            "email": "jens@uvic.ca",
+            "invited": true,
+            "name": "Jens Weber",
+            "notes": "Available M-W this week, not available Th-F. Invited colleague (Simon Diemert).",
+            "order": 10,
+            "primary": "ai",
+            "rank": "Professor",
+            "response": "accepted",
+            "tier": "strong",
+            "top": true,
+            "why": "Makes safety- and security-critical software reliable and certifiable, including formal verification of systems with AI components and LLM-assisted hazard analysis. Fits Boeing\u0027s need for high-confidence, governed AI."
+          },
+          "widyasari": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "",
+            "dept": "Computer Science; Software Engineering",
+            "email": "ratnadiraw@uvic.ca",
+            "invited": false,
+            "name": "Ratnadira Widyasari",
+            "notes": "",
+            "order": 15,
+            "primary": "ai",
+            "rank": "Assistant Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Reliable, explainable LLM-based tools for software quality assurance."
+          },
+          "wulff": {
+            "areas": ["materials"],
+            "centres": "CAMTEC",
+            "chair": "",
+            "dept": "Chemistry",
+            "email": "wulff@uvic.ca",
+            "invited": false,
+            "name": "Jeremy Wulff",
+            "notes": "",
+            "order": 31,
+            "primary": "materials",
+            "rank": "Professor",
+            "response": "none",
+            "tier": "possible",
+            "top": false,
+            "why": "Crosslinkers and adhesives for plastics and composite fabrics, reprocessable thermosets and recyclable plastics. Granted patent US10344110B2."
+          },
+          "x-ardershir-shojaeinasab-b8z2": {
+            "areas": ["ai"],
+            "centres": "",
+            "chair": "",
+            "custom": true,
+            "dept": "Electrical and Computer Engineering",
+            "email": "ardeshir@uvic.ca",
+            "invited": true,
+            "name": "Ardeshir Shojaeinasab",
+            "notes": "Flexible on the 24, 25, 27th",
+            "order": 5035,
+            "primary": "ai",
+            "rank": "",
+            "response": "accepted",
+            "tier": "possible",
+            "top": false,
+            "why": "Transparent AI, Security and Privacy, Blockchain, Robotcell Security, Trusted AI, Distributed Systems, Robotics, Optimization"
+          },
+          "x-sardar-malek-k7zn": {
+            "areas": ["materials"],
+            "centres": "",
+            "chair": "",
+            "custom": true,
+            "dept": "Civil Engineering",
+            "email": "smalek@uvic.ca",
+            "invited": true,
+            "name": "Sardar Malek",
+            "notes": "Away that week but would like to be connected for a separate meeting.",
+            "order": 5034,
+            "primary": "materials",
+            "rank": "",
+            "response": "declined",
+            "tier": "possible",
+            "top": false,
+            "why": "Designs lightweight, bio-inspired cellular and auxetic composites using 3D printing and machine learning. His profile names aerospace, automotive, marine and wind energy as target applications. Recent paper: “Semi-auxetic cellular laminate: A novel lightweight stiff material” (Composite Structures, 2026). Also models how composites behave under vibration across scales, and previously worked as a structural analyst at Ballard Power Systems (fuel cells)."
+          },
+          "yang-shi": {
+            "areas": ["predictive", "aerospace"],
+            "centres": "IESVic",
+            "chair": "FRSC; Fellow, Canadian Academy of Engineering; IEEE Fellow",
+            "dept": "Mechanical Engineering",
+            "email": "yshi@uvic.ca",
+            "invited": true,
+            "name": "Yang Shi",
+            "notes": "Available on Nov. 23, 24, morning on 25.",
+            "order": 42,
+            "primary": "predictive",
+            "rank": "Professor",
+            "response": "accepted",
+            "tier": "possible",
+            "top": false,
+            "why": "Model predictive control and fault diagnosability of cyber-physical systems; papers on aircraft anti-skid braking control."
+          }
+        },
+        "slots": {
+          "ahawn6btmzkrkeg1fpu3": {
+            "day": 1,
+            "end": "10:00",
+            "location": "",
+            "notes": "",
+            "pis": [],
+            "start": "09:45",
+            "title": "Travel : Airport to CfAR",
+            "type": "travel"
+          },
+          "d1-ardeshir": {
+            "day": 1,
+            "end": "15:45",
+            "location": "ECS 660",
+            "notes": "Draft. Trusted AI and blockchain.",
+            "pis": ["x-ardershir-shojaeinasab-b8z2"],
+            "start": "15:00",
+            "title": "",
+            "type": "meeting"
+          },
+          "d1-cai": {
+            "day": 1,
+            "end": "15:00",
+            "location": "ECS 467",
+            "notes": "",
+            "pis": ["lin-cai"],
+            "start": "14:15",
+            "title": "",
+            "type": "tour"
+          },
+          "d1-cfar": {
+            "day": 1,
+            "end": "11:45",
+            "location": "CfAR, Victoria International Airport",
+            "notes": "Draft. Suleman hosts.",
+            "pis": ["suleman"],
+            "start": "10:00",
+            "title": "CfAR tour and meeting",
+            "type": "tour"
+          },
+          "d1-lunch": {
+            "day": 1,
+            "end": "14:15",
+            "location": "Faculty club",
+            "notes": "Draft.",
+            "pis": ["mokotoff"],
+            "start": "12:30",
+            "title": "Lunch at the faculty club with Paul Mokotoff",
+            "type": "meal"
+          },
+          "d1-shi": {
+            "day": 1,
+            "end": "17:15",
+            "location": "ECS 227",
+            "notes": "Draft. Predictive control and fault diagnosis.",
+            "pis": ["yang-shi"],
+            "start": "16:30",
+            "title": "",
+            "type": "meeting"
+          },
+          "d1-transit": {
+            "day": 1,
+            "end": "12:30",
+            "location": "",
+            "notes": "Draft. About a 30 min drive, so no buffer.",
+            "pis": [],
+            "start": "11:45",
+            "title": "Travel: CfAR to UVic",
+            "type": "travel"
+          },
+          "d1-weber": {
+            "day": 1,
+            "end": "16:30",
+            "location": "ECS 227",
+            "notes": "Draft. Safety assurance for AI systems.",
+            "pis": ["weber"],
+            "start": "15:45",
+            "title": "",
+            "type": "meeting"
+          },
+          "d2-iesvic": {
+            "day": 2,
+            "end": "13:15",
+            "location": "ACET",
+            "notes": "",
+            "pis": ["robertson"],
+            "start": "12:30",
+            "title": "IESVic and ACET",
+            "type": "meeting"
+          },
+          "d2-lunch": {
+            "day": 2,
+            "end": "12:30",
+            "location": "Confirm location",
+            "notes": "Draft.",
+            "pis": [],
+            "start": "11:15",
+            "title": "Lunch",
+            "type": "meal"
+          },
+          "d2-najjaran": {
+            "day": 2,
+            "end": "11:15",
+            "location": "ECS RL 349",
+            "notes": "",
+            "pis": ["najjaran"],
+            "start": "10:30",
+            "title": "",
+            "type": "tour"
+          },
+          "d2-tekumalla": {
+            "day": 2,
+            "end": "10:30",
+            "location": "Smart Lab",
+            "notes": "",
+            "pis": ["tekumalla"],
+            "start": "09:45",
+            "title": "",
+            "type": "tour"
+          },
+          "d2-yu": {
+            "day": 2,
+            "end": "09:45",
+            "location": "Hybrid 3D Lab",
+            "notes": "",
+            "pis": ["bosco-yu"],
+            "start": "09:00",
+            "title": "Bosco Yu",
+            "type": "tour"
+          },
+          "f447pxdz2zhkixyj0the": {
+            "day": 1,
+            "end": "09:45",
+            "location": "",
+            "notes": "",
+            "pis": [],
+            "start": "09:30",
+            "title": "Flight arrives at YYJ",
+            "type": "travel"
+          },
+          "op5gyfas440wzy6h8s01": {
+            "day": 2,
+            "end": "15:45",
+            "location": "",
+            "notes": "",
+            "pis": [],
+            "start": "15:30",
+            "title": "Flight departs from YYJ",
+            "type": "travel"
+          },
+          "x3adqjt6r47n3ombwizu": {
+            "day": 2,
+            "end": "14:00",
+            "location": "",
+            "notes": "",
+            "pis": [],
+            "start": "13:15",
+            "title": "Travel: UVic to Airport",
+            "type": "travel"
+          }
+        },
+        "meta": { "visit": { "day1": "2026-11-24", "day2": "2026-11-25" } }
+      }
+    </script>
+
+    <script>
+      const PLAN = JSON.parse(document.getElementById("plan-data").textContent);
+
+      const AREAS = [
+        { id: "ai", label: "AI & generative AI" },
+        { id: "energy", label: "Clean energy" },
+        { id: "materials", label: "Materials" },
+        { id: "predictive", label: "Predictive analytics" },
+        { id: "aerospace", label: "Aerospace & space" },
+      ];
+      const AREA_LABEL = Object.fromEntries(AREAS.map((a) => [a.id, a.label]));
+      const TYPES = { meeting: "PI meeting", tour: "Lab tour", group: "Group session", meal: "Break or meal", travel: "Travel", other: "Other" };
+      const STATUS_LABEL = { not: "Not invited", await: "Awaiting reply", yes: "Accepted", no: "Declined" };
+
+      const state = {
+        pis: new Map(Object.entries(PLAN.pis || {})),
+        slots: Object.entries(PLAN.slots || {}).map(([id, d]) => ({ id, ...d })),
+        meta: { ...((PLAN.meta && PLAN.meta.visit) || {}) },
+        filter: { area: "all", status: "all", top: false },
+      };
+      const rows = new Map();
+      const $ = (id) => document.getElementById(id);
+
+      function areaVars(el, area) {
+        const a = AREA_LABEL[area] ? area : "other";
+        el.style.setProperty("--a", `var(--c-${a})`);
+        el.style.setProperty("--a-soft", `var(--c-${a}-soft)`);
+      }
+      const toMin = (t) => {
+        const [h, m] = (t || "0:0").split(":").map(Number);
+        return h * 60 + m;
+      };
+      const fmt = (m) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
+      function statusOf(d) {
+        if (d.response === "accepted") return "yes";
+        if (d.response === "declined") return "no";
+        return d.invited ? "await" : "not";
+      }
+      function sortedPis() {
+        return [...state.pis.entries()].sort((a, b) => (a[1].order ?? 9999) - (b[1].order ?? 9999));
+      }
+
+      /* Roster rows */
+      function makeRow(id) {
+        const el = document.createElement("article");
+        el.className = "pi";
+        el.innerHTML = `
+    <div class="pi-top">
+      <div class="pi-name"><h4 class="nm"></h4><span class="badge top-b" hidden>Top pick</span><span class="badge tier"></span></div>
+      <span class="status"></span>
+    </div>
+    <p class="meta"></p>
+    <p class="why"></p>
+    <div class="areas"></div>
+    <div class="contact"><span class="email"></span><button type="button" class="link copy">Copy email</button></div>
+    <div class="notes-l"><span>Availability and schedule notes</span><p class="notes"></p></div>
+    <p class="sched-info"></p>`;
+        const q = (s) => el.querySelector(s);
+        q(".copy").addEventListener("click", (e) => {
+          const email = state.pis.get(id)?.email || "";
+          const btn = e.currentTarget;
+          const done = () => {
+            btn.textContent = "Copied";
+            setTimeout(() => (btn.textContent = "Copy email"), 1400);
+          };
+          try {
+            navigator.clipboard.writeText(email).then(done, () => selectText(q(".email")));
+          } catch {
+            selectText(q(".email"));
+          }
+        });
+        rows.set(id, el);
+        return el;
+      }
+      function selectText(node) {
+        const r = document.createRange();
+        r.selectNodeContents(node);
+        const s = getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+      }
+      function updateRow(id, d) {
+        const el = rows.get(id) || makeRow(id);
+        const q = (s) => el.querySelector(s);
+        q(".nm").textContent = d.name || "Unnamed";
+        q(".top-b").hidden = !d.top;
+        q(".tier").textContent = d.custom ? "Added" : d.tier === "strong" ? "Strong match" : "Possible";
+        const s = statusOf(d);
+        q(".status").dataset.s = s;
+        q(".status").textContent = STATUS_LABEL[s];
+        q(".meta").textContent = [d.rank, d.dept, d.centres, d.chair].filter(Boolean).join(" · ");
+        q(".why").textContent = d.why || "";
+        q(".why").hidden = !d.why;
+        const areas = q(".areas");
+        areas.textContent = "";
+        (d.areas && d.areas.length ? d.areas : [d.primary]).forEach((a) => {
+          const t = document.createElement("span");
+          t.className = "atag" + (a === d.primary ? " primary" : "");
+          t.textContent = AREA_LABEL[a] || a;
+          areaVars(t, a);
+          areas.append(t);
+        });
+        q(".email").textContent = d.email || "No email on file";
+        q(".copy").hidden = !d.email;
+        const notes = (d.notes || "").trim();
+        q(".notes").textContent = notes;
+        q(".notes-l").hidden = !notes;
+        const mine = state.slots.filter((sl) => (sl.pis || []).includes(id)).sort((a, b) => a.day - b.day || toMin(a.start) - toMin(b.start));
+        const info = q(".sched-info");
+        info.textContent = mine.length
+          ? "Scheduled: " + mine.map((sl) => `Day ${sl.day} ${fmt(toMin(sl.start))}–${fmt(toMin(sl.end))}`).join(", ")
+          : "Not on the schedule";
+        info.classList.toggle("has", mine.length > 0);
+      }
+
+      /* Roster layout */
+      function buildChips() {
+        const box = $("areaChips");
+        [{ id: "all", label: "All areas" }, ...AREAS].forEach((a) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "chip";
+          b.dataset.area = a.id;
+          if (a.id !== "all") {
+            const d = document.createElement("span");
+            d.className = "dot";
+            d.style.background = `var(--c-${a.id})`;
+            b.append(d);
+          }
+          b.append(a.label);
+          b.setAttribute("aria-pressed", String(a.id === state.filter.area));
+          b.addEventListener("click", () => {
+            state.filter.area = a.id;
+            box.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.area === a.id)));
+            layout();
+          });
+          box.append(b);
+        });
+      }
+      const groups = new Map();
+      function groupEl(area) {
+        if (groups.has(area)) return groups.get(area);
+        const g = document.createElement("section");
+        g.className = "group";
+        g.style.setProperty("--area", `var(--c-${area})`);
+        g.innerHTML = `<div class="group-head"><span class="dot"></span><h3></h3><span class="count"></span></div><div class="list" style="display:grid;gap:10px"></div><p class="group-empty" hidden>No PIs match these filters.</p>`;
+        g.querySelector(".dot").style.background = `var(--c-${area})`;
+        g.querySelector("h3").textContent = AREA_LABEL[area];
+        groups.set(area, g);
+        return g;
+      }
+      function visible(d) {
+        if (state.filter.top && !d.top) return false;
+        if (state.filter.status !== "all" && statusOf(d) !== state.filter.status) return false;
+        return true;
+      }
+      function layout() {
+        const body = $("rosterBody");
+        const list = sortedPis();
+        const areaIds = state.filter.area === "all" ? AREAS.map((a) => a.id) : [state.filter.area];
+        const wanted = [];
+        for (const area of areaIds) {
+          const g = groupEl(area);
+          wanted.push(g);
+          let members;
+          if (state.filter.area === "all") members = list.filter(([, d]) => (AREA_LABEL[d.primary] ? d.primary : "ai") === area);
+          else
+            members = list
+              .filter(([, d]) => d.primary === area || (d.areas || []).includes(area))
+              .sort(
+                (a, b) =>
+                  (b[1].primary === area) - (a[1].primary === area) ||
+                  (b[1].top ? 1 : 0) - (a[1].top ? 1 : 0) ||
+                  (a[1].order ?? 9999) - (b[1].order ?? 9999)
+              );
+          const box = g.querySelector(".list");
+          const els = members.map(([id]) => rows.get(id)).filter(Boolean);
+          const same = els.length === box.children.length && els.every((e, i) => box.children[i] === e);
+          if (!same) els.forEach((e) => box.append(e));
+          let shown = 0;
+          members.forEach(([id, d]) => {
+            const v = visible(d);
+            rows.get(id).hidden = !v;
+            if (v) shown++;
+          });
+          g.querySelector(".count").textContent = `${shown} of ${members.length}`;
+          g.querySelector(".group-empty").hidden = shown > 0 || members.length === 0;
+          g.hidden = members.length === 0 && state.filter.area === "all";
+        }
+        const sameGroups = wanted.length === body.children.length && wanted.every((g, i) => body.children[i] === g);
+        if (!sameGroups) {
+          body.textContent = "";
+          wanted.forEach((g) => body.append(g));
+        }
+      }
+
+      /* Stats */
+      function renderStats() {
+        const all = [...state.pis.values()];
+        const count = (s) => all.filter((d) => statusOf(d) === s).length;
+        const scheduled = new Set(state.slots.flatMap((s) => s.pis || []).filter((id) => state.pis.has(id)));
+        $("st-total").textContent = all.length;
+        $("st-inv").textContent = all.filter((d) => d.invited || d.response === "accepted" || d.response === "declined").length;
+        $("st-yes").textContent = count("yes");
+        $("st-wait").textContent = count("await");
+        $("st-no").textContent = count("no");
+        $("st-sched").textContent = scheduled.size;
+      }
+
+      /* Calendar */
+      function slotArea(s) {
+        const first = (s.pis || []).map((id) => state.pis.get(id)).find(Boolean);
+        return first ? first.primary : "other";
+      }
+      function slotTitle(s) {
+        if (s.title) return s.title;
+        const names = (s.pis || []).map((id) => state.pis.get(id)?.name).filter(Boolean);
+        return names.length ? names.join(", ") : TYPES[s.type] || "Block";
+      }
+      function lanes(list) {
+        const items = list.map((s) => ({ s, a: toMin(s.start), b: toMin(s.end) })).sort((x, y) => x.a - y.a || y.b - x.b);
+        let cluster = [],
+          clusterEnd = -1;
+        const finish = () => {
+          const n = Math.max(...cluster.map((i) => i.lane)) + 1;
+          cluster.forEach((i) => (i.n = n));
+        };
+        for (const it of items) {
+          if (it.a >= clusterEnd && cluster.length) {
+            finish();
+            cluster = [];
+          }
+          const used = new Set(cluster.filter((c) => c.b > it.a).map((c) => c.lane));
+          let lane = 0;
+          while (used.has(lane)) lane++;
+          it.lane = lane;
+          cluster.push(it);
+          clusterEnd = Math.max(clusterEnd, it.b);
+        }
+        if (cluster.length) finish();
+        return items;
+      }
+      function findIssues() {
+        const conflicts = new Set(),
+          msgs = [];
+        for (const day of [1, 2]) {
+          const list = state.slots.filter((s) => s.day === day);
+          for (let i = 0; i < list.length; i++)
+            for (let j = i + 1; j < list.length; j++) {
+              const A = list[i],
+                B = list[j];
+              if (toMin(A.start) < toMin(B.end) && toMin(B.start) < toMin(A.end)) {
+                const shared = (A.pis || []).filter((p) => (B.pis || []).includes(p));
+                if (shared.length) {
+                  conflicts.add(A.id);
+                  conflicts.add(B.id);
+                  msgs.push({
+                    cls: "",
+                    text: `${shared.map((p) => state.pis.get(p)?.name || "A PI").join(", ")} double-booked on Day ${day}: ${slotTitle(A)} and ${slotTitle(B)} overlap.`,
+                  });
+                }
+              }
+            }
+        }
+        const unconfirmed = new Set();
+        for (const s of state.slots)
+          for (const p of s.pis || []) {
+            const d = state.pis.get(p);
+            if (!d) continue;
+            if (d.response === "declined") msgs.push({ cls: "", text: `${d.name} declined but is on Day ${s.day} at ${fmt(toMin(s.start))}.` });
+            else if (d.response !== "accepted") unconfirmed.add(s.id);
+          }
+        return { conflicts, unconfirmed, msgs };
+      }
+      function dayLabel(day) {
+        const v = state.meta["day" + day];
+        if (!v) return "";
+        const [y, m, d] = v.split("-").map(Number);
+        return new Date(y, m - 1, d).toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" });
+      }
+      function renderCal() {
+        const cal = $("cal");
+        cal.textContent = "";
+        const hourPx = 64;
+        let lo = 8 * 60,
+          hi = 18 * 60;
+        state.slots.forEach((s) => {
+          lo = Math.min(lo, Math.floor(toMin(s.start) / 60) * 60);
+          hi = Math.max(hi, Math.ceil(toMin(s.end) / 60) * 60);
+        });
+        const height = ((hi - lo) / 60) * hourPx;
+        const { conflicts, unconfirmed, msgs } = findIssues();
+
+        cal.append(Object.assign(document.createElement("div"), { className: "corner" }));
+        for (const day of [1, 2]) {
+          const list = state.slots.filter((s) => s.day === day);
+          const h = document.createElement("div");
+          h.className = "dayhead";
+          const t = document.createElement("h3");
+          t.textContent = `Day ${day}`;
+          const p = document.createElement("p");
+          const span = list.length
+            ? ` · ${fmt(Math.min(...list.map((s) => toMin(s.start))))}–${fmt(Math.max(...list.map((s) => toMin(s.end))))}`
+            : "";
+          p.textContent = [dayLabel(day) || "Date not set", `${list.length} block${list.length === 1 ? "" : "s"}${span}`].join(" · ");
+          h.append(t, p);
+          cal.append(h);
+        }
+        const gutter = document.createElement("div");
+        gutter.className = "gutter";
+        gutter.style.height = height + "px";
+        for (let m = lo; m <= hi; m += 60) {
+          const s = document.createElement("span");
+          s.textContent = fmt(m);
+          s.style.top = Math.max(7, Math.min(height - 7, ((m - lo) / 60) * hourPx)) + "px";
+          gutter.append(s);
+        }
+        cal.append(gutter);
+        for (const day of [1, 2]) {
+          const col = document.createElement("div");
+          col.className = "daycol";
+          col.style.height = height + "px";
+          col.setAttribute("aria-label", `Day ${day} timeline`);
+          for (const it of lanes(state.slots.filter((s) => s.day === day))) {
+            const s = it.s;
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "block";
+            const top = ((it.a - lo) / 60) * hourPx,
+              hgt = Math.max(18, ((it.b - it.a) / 60) * hourPx);
+            Object.assign(b.style, {
+              top: top + 1 + "px",
+              height: hgt - 2 + "px",
+              left: `calc(${(it.lane / it.n) * 100}% + 3px)`,
+              width: `calc(${100 / it.n}% - 6px)`,
+            });
+            areaVars(b, slotArea(s));
+            if (hgt < 44) b.classList.add("short");
+            if (hgt < 28) b.classList.add("tiny");
+            if (conflicts.has(s.id)) b.classList.add("conflict");
+            if (unconfirmed.has(s.id)) b.classList.add("unconfirmed");
+            const tm = document.createElement("span");
+            tm.className = "t";
+            tm.textContent = `${fmt(it.a)}–${fmt(it.b)}${s.type && s.type !== "meeting" ? " · " + TYPES[s.type] : ""}`;
+            const nm = document.createElement("span");
+            nm.className = "n";
+            nm.textContent = slotTitle(s);
+            const lc = document.createElement("span");
+            lc.className = "l";
+            lc.textContent = s.location || "";
+            b.append(tm, nm);
+            if (s.location) b.append(lc);
+            b.setAttribute(
+              "aria-label",
+              `Day ${day}, ${fmt(it.a)} to ${fmt(it.b)}: ${slotTitle(s)}${s.location ? ", " + s.location : ""}. Show details.`
+            );
+            b.addEventListener("click", (e) => showSlot(s, e.currentTarget));
+            col.append(b);
+          }
+          cal.append(col);
+        }
+        const w = $("warnings");
+        w.textContent = "";
+        msgs.forEach((m) => {
+          const d = document.createElement("p");
+          d.className = "warn " + m.cls;
+          d.textContent = m.text;
+          w.append(d);
+        });
+
+        const un = $("unsched");
+        un.textContent = "";
+        const scheduled = new Set(state.slots.flatMap((s) => s.pis || []));
+        const waiting = sortedPis().filter(([id, d]) => d.response === "accepted" && !scheduled.has(id));
+        if (!waiting.length) {
+          const p = document.createElement("p");
+          p.className = "none";
+          p.textContent = [...state.pis.values()].some((d) => d.response === "accepted")
+            ? "Everyone who accepted is on the schedule."
+            : "No one has accepted yet.";
+          un.append(p);
+        }
+        waiting.forEach(([, d]) => {
+          const c = document.createElement("span");
+          c.className = "chip";
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          dot.style.background = `var(--c-${d.primary})`;
+          c.append(dot, d.name);
+          un.append(c);
+        });
+      }
+
+      /* Block details (read-only) */
+      let opener = null;
+      function showSlot(s, from) {
+        opener = from;
+        $("dlg-when").textContent = [`Day ${s.day}`, dayLabel(s.day), `${fmt(toMin(s.start))}–${fmt(toMin(s.end))}`].filter(Boolean).join(" · ");
+        $("dlg-h").textContent = slotTitle(s);
+        const body = $("dlg-body");
+        body.textContent = "";
+        const add = (label, value) => {
+          const dt = document.createElement("dt");
+          dt.textContent = label;
+          const dd = document.createElement("dd");
+          dd.append(value);
+          body.append(dt, dd);
+        };
+        add("Type", TYPES[s.type] || "Other");
+        const people = (s.pis || []).map((id) => state.pis.get(id)).filter(Boolean);
+        if (people.length) {
+          const box = document.createElement("div");
+          box.className = "pi-chips";
+          people.forEach((d) => {
+            const c = document.createElement("span");
+            c.className = "pi-chip";
+            areaVars(c, d.primary);
+            c.textContent = `${d.name} · ${STATUS_LABEL[statusOf(d)]}`;
+            box.append(c);
+          });
+          add(people.length === 1 ? "PI" : "PIs", box);
+        }
+        if (s.location) add("Location", s.location);
+        if (s.notes) add("Notes", s.notes);
+        $("dlg").hidden = false;
+        $("dlg-close").focus();
+      }
+      function closeSlot() {
+        $("dlg").hidden = true;
+        if (opener && opener.isConnected) opener.focus();
+        opener = null;
+      }
+      function setupDialog() {
+        $("dlg-close").addEventListener("click", closeSlot);
+        $("dlg").addEventListener("click", (e) => {
+          if (e.target === $("dlg")) closeSlot();
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && !$("dlg").hidden) closeSlot();
+        });
+      }
+
+      function legend() {
+        const box = $("legend");
+        [...AREAS.map((a) => [a.id, a.label]), ["other", "Breaks, travel, other"]].forEach(([id, label]) => {
+          const s = document.createElement("span");
+          const d = document.createElement("span");
+          d.className = "dot";
+          d.style.background = `var(--c-${id})`;
+          s.append(d, label);
+          box.append(s);
+        });
+      }
+
+      /* Boot */
+      buildChips();
+      legend();
+      setupDialog();
+      $("statusFilter").addEventListener("change", (e) => {
+        state.filter.status = e.target.value;
+        layout();
+      });
+      $("topOnly").addEventListener("change", (e) => {
+        state.filter.top = e.target.checked;
+        layout();
+      });
+      for (const [id, d] of state.pis) updateRow(id, d);
+      layout();
+      renderStats();
+      renderCal();
+    </script>
+  </body>
+</html>
